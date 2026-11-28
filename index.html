@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11807f">
+<title>Dumb Charades · Bollywood Edition</title>
+<meta name="description" content="Dumb charades with Bollywood movies, songs and shows. Teams, timer, scores. One phone.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="party.css">
+<style>
+:root{--bg:#11807f}
+.turnwho{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}
+.peek{border:var(--b);border-radius:16px;background:var(--paper);box-shadow:var(--sh);padding:12px;font-weight:800;font-size:1.1rem;min-height:64px;touch-action:none}
+.peek.on{background:var(--yellow);font-family:"Lilita One",system-ui;font-size:1.5rem;font-weight:400}
+.reveal{padding:16px;text-align:center;display:grid;gap:4px}
+.reveal .w{font-family:"Lilita One",system-ui;font-size:2rem;line-height:1.1}
+.reveal small{color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+
+<section id="setup">
+  <div class="logo">
+    <span class="spy">🎭</span>
+    <span class="t w">DUMB</span>
+    <span class="t y">CHARADES</span>
+    <span class="sticker">bollywood edition</span>
+  </div>
+  <p class="lead">Act it out. No talking. Your team guesses before the clock runs out.</p>
+  <div class="chunk panel">
+    <div class="phead"><b>Teams</b><span id="tCount"></span></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="tiles">
+    <button class="tile" id="tTime"><span class="ti">⏱️</span><span class="tl">Time per turn</span><span class="tv" id="vTime"></span></button>
+    <button class="tile" id="tTurns"><span class="ti">🔁</span><span class="tl">Turns per team</span><span class="tv" id="vTurns"></span></button>
+    <button class="tile" data-open="dCats"><span class="ti">🗂️</span><span class="tl">Categories</span><span class="tv" id="vCats"></span></button>
+    <button class="tile" data-open="dHow"><span class="ti">📜</span><span class="tl">Rules</span><span class="tv">How to play</span></button>
+  </div>
+  <p class="note" id="startNote" hidden></p>
+  <div class="spacer"></div>
+  <button class="btn hot" id="start">PLAY ▶</button>
+</section>
+
+<section id="turn" hidden>
+  <div class="top"><span class="tag" id="turnTag"></span><button class="x" data-quit aria-label="Quit game">✕</button></div>
+  <div class="turnwho"><span class="av lg" id="tAv"></span><h2 id="tName"></h2></div>
+  <p class="lead">Pick an actor from your team. Only they look at the next screen!</p>
+  <div class="chunk board"><h3>Score</h3><ol id="board"></ol></div>
+  <div class="spacer"></div>
+  <button class="btn hot" id="actor">I'M THE ACTOR ➜</button>
+</section>
+
+<section id="card" hidden>
+  <div class="top"><span class="tag">🤫 Actor only</span><button class="x" data-quit aria-label="Quit game">✕</button></div>
+  <button class="flip" id="flip" aria-label="Tap to see what to act">
+    <span class="inner">
+      <span class="face front"><span class="q">?</span><span class="tap">TAP TO SEE</span></span>
+      <span class="face back cardtxt"><span class="cat" id="cCat"></span><span class="word" id="cWord"></span><span class="pill" id="cWords"></span></span>
+    </span>
+  </button>
+  <div class="row2"><button class="btn ghost" id="skip"></button><button class="btn hot" id="go" disabled>START ⏱</button></div>
+</section>
+
+<section id="act" hidden>
+  <div class="top"><span class="tag" id="actTag"></span><button class="x" data-quit aria-label="Quit game">✕</button></div>
+  <div class="ring" id="ring"><div class="in"></div></div>
+  <p class="lead">Act it out! No talking, no lip-syncing 🤐</p>
+  <button class="peek" id="peek">👁 Actor: hold here to peek</button>
+  <div class="spacer"></div>
+  <button class="btn teal" id="got">GOT IT ✓</button>
+  <button class="linkish" id="giveup">Give up</button>
+</section>
+
+<section id="result" hidden>
+  <div class="banner" id="banner"></div>
+  <div class="chunk reveal"><small id="resCat"></small><div class="w" id="resWord"></div><small id="resPts"></small></div>
+  <div class="spacer"></div>
+  <button class="btn" id="next"></button>
+</section>
+
+<section id="final" hidden>
+  <div class="banner win" id="winner"></div>
+  <div class="chunk board"><h3>Final score</h3><ol id="finalBoard"></ol></div>
+  <div class="spacer"></div>
+  <div class="row2"><button class="btn ghost" id="toSetup">Menu</button><button class="btn" id="again">Play again</button></div>
+</section>
+
+</main>
+
+<dialog id="dCats">
+  <h3>Categories</h3>
+  <div class="opts" id="cats"></div>
+  <button class="btn" data-close style="margin-top:14px">Done</button>
+</dialog>
+
+<dialog id="dHow">
+  <h3>How to play</h3>
+  <ol class="howto">
+    <li><span class="n">1</span><span>Teams take turns. Each turn, one player is the actor.</span></li>
+    <li><span class="n">2</span><span>The actor taps the card to see what to act, then hits START. One skip per turn.</span></li>
+    <li><span class="n">3</span><span>Act it out with no words and no lip-syncing. Show the number of words on your fingers.</span></li>
+    <li><span class="n">4</span><span>Team guesses it before time runs out: tap GOT IT for +1. Most points after the last turn wins.</span></li>
+  </ol>
+  <button class="btn" data-close style="margin-top:14px">Got it!</button>
+</dialog>
+
+<script src="party.js"></script>
+<script>
+/*logic*/
+const CATS = {
+  "🎬 Bollywood Movies": ["Sholay","DDLJ","Kabhi Khushi Kabhie Gham","3 Idiots","Lagaan","Dangal","PK","Gully Boy","Andaz Apna Apna","Hera Pheri","Golmaal","Zindagi Na Milegi Dobara","Yeh Jawaani Hai Deewani","Baahubali","Jawan","Pathaan","RRR","Queen","Stree","Taare Zameen Par","Chak De! India","Munna Bhai MBBS","Kuch Kuch Hota Hai","Dil Chahta Hai","Om Shanti Om","Hum Aapke Hain Koun","Gangs of Wasseypur","Pushpa","KGF","Jab We Met","Bajrangi Bhaijaan","Mughal-e-Azam","Mother India","Deewaar","Don","Amar Akbar Anthony","Mr. India","Dil To Pagal Hai","Kal Ho Naa Ho","Main Hoon Na","Veer-Zaara","Rang De Basanti","Jodhaa Akbar","Ghajini","Rockstar","Barfi!","Kahaani","Chennai Express","Bhaag Milkha Bhaag","Piku","Bajirao Mastani","Padmaavat","Sanju","Andhadhun","Uri","Kabir Singh","Tanhaji","Shershaah","Gadar","Animal","12th Fail","Krrish","Dhoom","Housefull","Welcome","Bhool Bhulaiyaa","Ek Tha Tiger","Dabangg","Singham","Drishyam","Fukrey","Badhaai Ho","Tumbbad"],
+  "🎵 Songs": ["Chaiyya Chaiyya","Kajra Re","Tum Hi Ho","Kal Ho Naa Ho","Munni Badnaam Hui","Sheila Ki Jawani","Lungi Dance","Jai Ho","Desi Girl","London Thumakda","Gallan Goodiyaan","Badtameez Dil","Senorita","Kar Gayi Chull","Dilbar","Naatu Naatu","Srivalli","Kesariya","Apna Time Aayega","Malhari","Ghoomar","Nagada Sang Dhol","Dola Re Dola","Mehndi Laga Ke Rakhna","Tujhe Dekha To","Pehla Nasha","Ek Do Teen","Tamma Tamma","My Name Is Lakhan","Hawa Hawai","Zoobi Doobi","Aal Izz Well","Kala Chashma","Gerua","Channa Mereya","Agar Tum Saath Ho","Chammak Challo","Balam Pichkari","Chikni Chameli","Bole Chudiyan","Suraj Hua Maddham","Kabira","Ilahi","Jhoome Jo Pathaan"],
+  "📺 TV & OTT": ["Kaun Banega Crorepati","Bigg Boss","CID","Taarak Mehta Ka Ooltah Chashmah","Shaktimaan","Ramayan","Mahabharat","Malgudi Days","Khichdi","Sarabhai vs Sarabhai","Sacred Games","Mirzapur","Panchayat","Kota Factory","Scam 1992","The Family Man","Roadies","Indian Idol","Shark Tank India","Chhota Bheem","Motu Patlu","The Kapil Sharma Show","Crime Patrol","Friends","Money Heist","Squid Game","Stranger Things","Game of Thrones","Breaking Bad","Tom and Jerry","Doraemon","Shinchan"],
+  "🍿 Hollywood": ["Titanic","Avengers","Harry Potter","Spider-Man","The Lion King","Jurassic Park","Avatar","Frozen","Home Alone","The Dark Knight","Inception","Toy Story","Finding Nemo","Shrek","Iron Man","Mission Impossible","Fast and Furious","Pirates of the Caribbean","Star Wars","Joker","Interstellar","The Matrix","Oppenheimer","Barbie","Kung Fu Panda","Jumanji","The Godfather","Jaws"],
+};
+function shuffle(a, rng = Math.random){ a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const wordCount = t => t.trim().split(/\s+/).length;
+// All cards from the chosen categories, recently played ones last.
+function buildDeck(cats, recent = [], rng = Math.random){
+  const pool = cats.filter(c => CATS[c]).flatMap(c => CATS[c].map(word => ({ cat: c, word })));
+  return [...shuffle(pool.filter(p => !recent.includes(p.word)), rng), ...shuffle(pool.filter(p => recent.includes(p.word)), rng)];
+}
+// Indices of the team(s) with the top score.
+function leaders(scores){ const top = Math.max(...scores); return scores.map((s, i) => s === top ? i : -1).filter(i => i >= 0); }
+/*/logic*/
+
+const TIMES = [60, 90, 120, 180], TURNS = [3, 5, 8];
+const [S, save] = store("charades-v1", { teams: ["Team A", "Team B"], secs: 90, turns: 5, cats: Object.keys(CATS), recent: [] });
+S.cats = S.cats.filter(c => CATS[c]);
+
+function renderSetup(){
+  playerChips($("#chips"), S.teams, renderSetup, 4, "team");
+  $("#tCount").textContent = `${S.teams.length} teams`;
+  $("#vTime").textContent = S.secs < 120 ? `${S.secs} sec` : `${S.secs / 60} min`;
+  $("#vTurns").textContent = S.turns;
+  $("#vCats").textContent = S.cats.length === Object.keys(CATS).length ? "All" : `${S.cats.length} picked`;
+  const problem = S.teams.length < 2 ? "Add at least 2 teams." : !S.cats.length ? "Pick at least one category." : "";
+  $("#start").disabled = !!problem; $("#startNote").hidden = !problem; $("#startNote").textContent = problem;
+  save();
+}
+function renderCats(){
+  $("#cats").replaceChildren(...Object.keys(CATS).map(c => {
+    const b = el("button", "opt", c); b.setAttribute("aria-pressed", S.cats.includes(c));
+    b.onclick = () => { S.cats = S.cats.includes(c) ? S.cats.filter(x => x !== c) : [...S.cats, c]; renderCats(); };
+    return b;
+  }));
+}
+$("#dCats").addEventListener("close", renderSetup);
+document.querySelector('[data-open="dCats"]').addEventListener("click", renderCats);
+$("#tTime").onclick = () => { S.secs = TIMES[(TIMES.indexOf(S.secs) + 1) % TIMES.length]; renderSetup(); };
+$("#tTurns").onclick = () => { S.turns = TURNS[(TURNS.indexOf(S.turns) + 1) % TURNS.length]; renderSetup(); };
+
+let G, stopTimer;
+const team = () => G.turn % S.teams.length;
+const card = () => G.deck[G.at % G.deck.length];
+function board(box){
+  box.replaceChildren(...S.teams.map((n, i) => {
+    const li = el("li"); li.append(avatar(i, "sm"), el("span", "n", n), el("span", "p", G.scores[i])); return li;
+  }));
+}
+function startGame(){
+  G = { deck: buildDeck(S.cats, S.recent), at: 0, turn: 0, scores: S.teams.map(() => 0) };
+  keepAwake(true); showTurn();
+}
+function showTurn(){
+  const t = team();
+  $("#turnTag").textContent = `Turn ${G.turn + 1} of ${S.teams.length * S.turns}`;
+  paintAv($("#tAv"), t); $("#tName").textContent = `${S.teams[t]}'s turn`;
+  board($("#board")); show("turn");
+}
+$("#actor").onclick = () => { G.skips = 1; dealCard(); show("card"); };
+function dealCard(){
+  $("#flip").classList.remove("open");
+  const c = card();
+  $("#cCat").textContent = c.cat; $("#cWord").textContent = c.word;
+  const n = wordCount(c.word); $("#cWords").textContent = `${n} word${n > 1 ? "s" : ""}`;
+  $("#skip").textContent = `Skip (${G.skips} left)`; $("#skip").disabled = !G.skips;
+  $("#go").disabled = true;
+}
+$("#flip").onclick = () => { $("#flip").classList.toggle("open"); if ($("#flip").classList.contains("open")) { $("#go").disabled = false; buzz(25); } };
+$("#skip").onclick = () => { G.skips--; G.at++; dealCard(); setTimeout(() => $("#flip").click(), 350); };
+$("#go").onclick = () => {
+  const c = card();
+  S.recent = [c.word, ...S.recent.filter(w => w !== c.word)].slice(0, 120); save();
+  $("#actTag").textContent = `🎭 ${S.teams[team()]}`;
+  $("#peek").classList.remove("on"); $("#peek").textContent = "👁 Actor: hold here to peek";
+  stopTimer = countdown($("#ring"), S.secs, () => finish(false));
+  show("act");
+};
+const peek = on => { const p = $("#peek"); p.classList.toggle("on", on); p.textContent = on ? card().word : "👁 Actor: hold here to peek"; };
+$("#peek").addEventListener("pointerdown", e => { e.preventDefault(); peek(true); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("#peek").addEventListener(ev, () => peek(false)));
+$("#peek").addEventListener("contextmenu", e => e.preventDefault());
+$("#got").onclick = () => finish(true);
+$("#giveup").onclick = () => finish(false);
+
+function finish(won){
+  stopTimer?.();
+  const c = card(), t = team();
+  if (won) G.scores[t]++;
+  const b = $("#banner"); b.className = "banner " + (won ? "win" : "lose"); b.textContent = won ? "NAILED IT! 🎉" : "TIME'S UP ⏰";
+  b.style.animation = "none"; b.offsetWidth; b.style.animation = "";
+  $("#resCat").textContent = c.cat; $("#resWord").textContent = c.word;
+  $("#resPts").textContent = `${S.teams[t]}: ${G.scores[t]} point${G.scores[t] === 1 ? "" : "s"}`;
+  G.at++; G.turn++;
+  const over = G.turn >= S.teams.length * S.turns;
+  $("#next").textContent = over ? "FINAL SCORES 🏆" : `Next: ${S.teams[team()]} ➜`;
+  show("result"); if (won) confetti(); else buzz([80, 60, 80]);
+}
+$("#next").onclick = () => G.turn >= S.teams.length * S.turns ? showFinal() : showTurn();
+
+function showFinal(){
+  const top = leaders(G.scores);
+  $("#winner").textContent = top.length > 1 ? "IT'S A TIE! 🤝" : `${S.teams[top[0]].toUpperCase()} WINS! 🏆`;
+  const order = S.teams.map((_, i) => i).sort((a, b) => G.scores[b] - G.scores[a]);
+  $("#finalBoard").replaceChildren(...order.map(i => {
+    const li = el("li"); li.append(avatar(i, "sm"), el("span", "n", (top.includes(i) ? "👑 " : "") + S.teams[i]), el("span", "p", G.scores[i])); return li;
+  }));
+  show("final"); confetti(); keepAwake(false);
+}
+function quit(){ stopTimer?.(); keepAwake(false); renderSetup(); show("setup"); }
+onQuit(quit);
+$("#toSetup").onclick = quit;
+$("#again").onclick = startGame;
+$("#start").onclick = startGame;
+renderSetup();
+</script>
+</body>
+</html>
