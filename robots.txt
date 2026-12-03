@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://charades.thedeskguy.online/sitemap.xml
