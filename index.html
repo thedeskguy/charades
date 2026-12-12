@@ -194,6 +194,7 @@ function board(box){
   }));
 }
 function startGame(){
+  gtag("event", "game_start", { game: "charades", players: S.teams.length });
   G = { deck: buildDeck(S.cats, S.recent), at: 0, turn: 0, scores: S.teams.map(() => 0) };
   keepAwake(true); showTurn();
 }
@@ -251,6 +252,7 @@ function showFinal(){
   $("#finalBoard").replaceChildren(...order.map(i => {
     const li = el("li"); li.append(avatar(i, "sm"), el("span", "n", (top.includes(i) ? "👑 " : "") + S.teams[i]), el("span", "p", G.scores[i])); return li;
   }));
+  gtag("event", "game_end", { game: "charades" });
   show("final"); confetti(); keepAwake(false);
 }
 function quit(){ stopTimer?.(); keepAwake(false); renderSetup(); show("setup"); }
